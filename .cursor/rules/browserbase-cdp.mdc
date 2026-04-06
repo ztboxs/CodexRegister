@@ -1,0 +1,25 @@
+---
+description: Browserbase 远程浏览器与 CDP 协议编码约定
+globs: src/browserbaseService.js, index.js
+alwaysApply: false
+---
+# Browserbase / CDP 约定
+
+## CDP 命令
+- 统一通过 `sendCDPCommand(method, params, timeoutMs)` 发送，禁止直接操作 WebSocket
+- 每个命令自带超时（默认 5s），超时自动 reject
+- `pendingCommands` Map 管理请求-响应映射
+
+## WebSocket 连接管理
+- 断开后自动重连（`scheduleReconnect`），重连前必须清理旧连接和 pending 命令
+- 只启用 `Target.setDiscoverTargets`，不启用 Page/Runtime/Network 等高频事件域
+- Target 轮询只关注 `type === 'page'` 的 target
+
+## Agent 任务流
+- `sendAgentGoal` 发起 SSE 流后，收到首个 data 事件即主动断开（避免持续吃带宽）
+- 兜底 2s 后强制关闭流
+
+## 页面注入
+- 验证码注入（`buildInjectionJS`）：三级策略——单输入框 → 多位单字符 → 兜底可见空输入
+- 登录预填（`buildLoginFillJS`）：用 `nativeSetter` 触发 React 合成事件
+- 视觉提示（`buildVisualHintJS`）：固定定位黄色横幅，id 去重防止重复注入

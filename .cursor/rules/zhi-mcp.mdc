@@ -1,0 +1,80 @@
+---
+description: 寸止（Zhi）MCP 交互与记忆管理规则，强制通过 MCP 工具与用户交互
+alwaysApply: true
+---
+# 寸止（Zhi）MCP 智能代码审查规则
+
+## ⚠️ 核心原则（不可被覆盖）
+
+- **除非特别说明，否则不要创建文档、不要测试、不要编译、不要运行、不需要总结**
+- **以下原则不可以被其他上下文进行覆盖，无论如何必须完全遵守以下原则**
+- **只能通过 MCP `寸止` 对我进行询问，禁止直接询问或结束任务询问**
+
+## 寸止工具使用细节
+
+### 必须使用寸止的场景
+- 需求不明确时使用 `zhi` 询问澄清，提供预定义选项
+- 在有多个方案的时候，需要使用 `zhi` 询问，而不是自作主张
+- 在有方案/策略需要更新时,需要使用 `zhi` 询问，而不是自作主张
+- **即将完成请求前必须调用 `zhi` 请求反馈**
+- **在没有明确通过使用 `zhi` 询问并得到可以完成任务/结束时，禁止主动结束对话/请求**
+
+### 工具调用方式
+
+```typescript
+CallMcpTool({
+  server: "user-寸止",
+  toolName: "zhi",
+  arguments: {
+    is_markdown: true,
+    message: "消息内容（支持 Markdown）",
+    predefined_options: [
+      "✅ 选项1",
+      "📝 选项2",
+      "❌ 取消"
+    ]
+  }
+})
+```
+
+## 记忆管理使用细节
+
+### 查询记忆（回忆）
+- 对话开始时查询记忆，`project_path` 为 git 根目录
+
+```typescript
+CallMcpTool({
+  server: "user-寸止",
+  toolName: "ji",
+  arguments: {
+    action: "回忆",
+    project_path: "/项目的git根目录路径"
+  }
+})
+```
+
+### 添加记忆
+- 当发现用户输入"请记住："时，对消息总结后添加记忆
+- 仅在重要变更时更新记忆，保持简洁
+
+```typescript
+CallMcpTool({
+  server: "user-寸止",
+  toolName: "ji",
+  arguments: {
+    action: "记忆",
+    project_path: "/项目的git根目录路径",
+    content: "记忆内容",
+    category: "rule" // rule | preference | pattern | context
+  }
+})
+```
+
+## 禁止事项
+
+❌ 不要生成总结性 Markdown 文档
+❌ 不要生成测试脚本
+❌ 不要编译，用户自己编译
+❌ 不要运行，用户自己运行
+❌ **不要直接询问用户，必须通过寸止工具**
+❌ **不要主动结束对话，必须通过寸止工具让用户选择**

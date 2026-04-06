@@ -1,0 +1,27 @@
+---
+description: Codex 远程注册机项目编码约定与架构规范
+alwaysApply: true
+---
+# 项目约定
+
+## 技术栈
+- Node.js 18+，CommonJS 模块（`require` / `module.exports`）
+- 无 TypeScript、无 Babel、无转译
+- 依赖：axios、ws、https-proxy-agent
+
+## 架构
+- 服务类模式：每个职责封装为独立 class（BrowserbaseService、OAuthService、TempForwardService、DDGEmailProvider）
+- 入口 `index.js` 负责流程编排，服务类只暴露原子能力
+- 配置统一从 `config.json` 读取（通过 `src/config.js`），不使用 `.env`
+
+## 编码风格
+- 日志前缀格式：`[模块名]`，如 `[Browserbase]`、`[OAuth]`、`[DDG]`
+- 日志和注释使用中文
+- 异步统一使用 async/await，避免裸 `.then()` 链
+- 流程取消使用 AbortController + signal 模式
+- WebSocket 连接需通过 `https_proxy` / `http_proxy` 环境变量支持代理
+
+## 禁止
+- ❌ 不要引入 TypeScript 或 ESM（`import`/`export`）
+- ❌ 不要使用 `.env` 或 dotenv 管理配置
+- ❌ 不要在服务类中硬编码业务流程逻辑
